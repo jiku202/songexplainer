@@ -238,7 +238,7 @@ for i, m in enumerate(chat["messages"]):
                 st.rerun()
 
 
-# ---------- starter chips + input forms (only while this chat is empty) ----------
+# ---------- starter chips + input forms (shown under the latest message, hidden while a reply is generated) ----------
 def clean_field(value: str):
     """Return a sanitized field, "" if blank, or None if it looks like an injection attempt / is too long."""
     value = (value or "").strip()
@@ -257,7 +257,8 @@ def submit_form(prompt_text: str) -> None:
     st.rerun()
 
 
-if not chat["messages"]:
+chips_slot = st.empty()          # emptied below as soon as a message is being processed
+with chips_slot.container():
     if ss.form_mode == "explain":
         with st.form("explain_form"):
             st.markdown("**Explain a song**")
@@ -344,6 +345,7 @@ def model_history() -> list[dict]:
 
 
 if prompt:
+    chips_slot.empty()   # no chips above the new message while it is being answered
     ss.form_mode = None
     is_eli12 = prompt == ELI12_LABEL
     with st.chat_message("user"):
