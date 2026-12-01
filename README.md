@@ -70,5 +70,5 @@ the provider to improve its products, so don't paste private information.
 | Starter chips | two `st.button` chips (Explain a song, Compare two songs) shown while the chat is empty; each opens a small `st.form` (song title + artist, or two songs). **Explain like I'm 12** is not a chip: it appears under the latest explanation and rewrites it in simpler words |
 | Input bar "Ask about any song..." | `st.chat_input` |
 | Sidebar: Song of the Session | extended into a chat history: each chat is named after its song (the `pin_song` tool sets the name, otherwise the first message), New Chat saves the current chat, click a chat to reopen it, trash icon deletes it. Lives in `st.session_state` (kept while the tab stays open, lost on page refresh) |
-| Sidebar: Level (Casual / Advanced) | `st.radio` |
+| Sidebar: Theme (Light / Dark) | `st.toggle("Dark mode")` plus injected CSS (replaces the original Casual / Advanced level radio) |
 | Sidebar: [New Chat] | button at the top of the sidebar (standard chat-app placement); starts a fresh chat without deleting the old one |
