@@ -10,8 +10,10 @@ import os
 import re
 import traceback
 import uuid
+from pathlib import Path
 
 import streamlit as st
+from PIL import Image
 
 import observability as obs
 import security
@@ -20,7 +22,9 @@ from formatting import format_reply, is_explanation
 from rag import SongKnowledgeBase
 from tools import ToolRunner
 
-st.set_page_config(page_title="SongExplainer", page_icon="🎵")
+ASSETS = Path(__file__).parent / "assets"      # logo files: logo-{dark,light}.svg, icon-{dark,light}.svg, icon.png
+
+st.set_page_config(page_title="SongExplainer", page_icon=Image.open(ASSETS / "icon.png"))
 
 GREETING = "Hi! Name a song and I'll explain what it might mean, where it comes from, and a few ways to hear it."
 STARTERS = ["Explain a song", "Compare two songs"]       # starter chips: each opens a small input form
@@ -209,8 +213,11 @@ with st.sidebar:
             st.rerun()
     st.divider()
     dark_mode = st.toggle("Dark mode", value=True, key="dark_mode")
+    mode = "dark" if dark_mode else "light"
     # Theme CSS, including the outline on the open chat (Streamlit adds an st-key-<key> class to each keyed widget).
-    st.markdown(theme_css("dark" if dark_mode else "light", ss.current), unsafe_allow_html=True)
+    st.markdown(theme_css(mode, ss.current), unsafe_allow_html=True)
+# Logo at the very top of the sidebar, above New Chat (icon-only version when the sidebar is collapsed).
+st.logo(str(ASSETS / f"logo-{mode}.svg"), icon_image=str(ASSETS / f"icon-{mode}.svg"), size="large")
 
 # ---------- header ----------
 st.title("SongExplainer")
