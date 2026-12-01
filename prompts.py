@@ -142,14 +142,5 @@ Formatting rules:
 - If you do not recognize a song, say so in one sentence and ask for the artist.
 """
 
-LEVEL_NOTES = {
-    "Casual": "Session level: CASUAL. Use plain language and avoid jargon.",
-    "Advanced": (
-        "Session level: ADVANCED. You may use music-theory and literary terms "
-        "(harmony, form, lyrical devices) and go a little deeper."
-    ),
-}
-
-
 def compile_local(canary: str) -> str:
     return SYSTEM_PROMPT.replace("{{canary}}", canary)
