@@ -146,32 +146,51 @@ def delete_chat(chat_id: str) -> None:
 
 
 
-# ---------- theme (light / dark) ----------
-# Streamlit's own theme can't be switched from code, so the toggle injects CSS for the main colours.
+# ---------- theme: "Neon Tokyo" (light / dark) ----------
+# Streamlit's own theme can't be switched from code, so the toggle injects CSS. `accent` (cyan) is used for the
+# title, links, hover and focus; `accent2` (magenta) marks the open chat. Dark mode adds a soft neon glow; light
+# mode uses deeper versions of the same hues so text stays readable on a pale background.
 THEMES = {
-    "light": {"bg": "#ffffff", "side": "#f0f2f6", "text": "#262730", "muted": "#6b7280", "field": "#ffffff",
-              "border": "#d1d5db", "btn": "#ffffff", "btn_hover": "#e5e7eb"},
-    "dark": {"bg": "#0e1117", "side": "#1a1d26", "text": "#fafafa", "muted": "#9ca3af", "field": "#262730",
-             "border": "#3f4350", "btn": "#262730", "btn_hover": "#343846"},
+    "light": {"bg": "#f6f3ff", "side": "#ebe5fb", "text": "#1a1033", "muted": "#5e5280", "field": "#ffffff",
+              "border": "#d4c9f0", "btn": "#ffffff", "btn_hover": "#e6defa",
+              "accent": "#006f88", "accent2": "#c4119f", "glow": None, "glow2": None},
+    "dark": {"bg": "#0a0614", "side": "#140c26", "text": "#f1ecff", "muted": "#a89bd0", "field": "#110a20",
+             "border": "#3a2a6b", "btn": "#1a1033", "btn_hover": "#26194a",
+             "accent": "#00f0ff", "accent2": "#ff2bd6", "glow": "0,240,255", "glow2": "255,43,214"},
 }
 
 
-def theme_css(mode: str) -> str:
+def theme_css(mode: str, active_chat: str = "") -> str:
     t = THEMES[mode]
+    glow = lambda rgb, blur, a: f"0 0 {blur}px rgba({rgb},{a})" if rgb else "none"   # noqa: E731
     return f"""<style>
     .stApp, [data-testid="stHeader"] {{ background-color: {t['bg']}; }}
-    [data-testid="stSidebar"], [data-testid="stSidebar"] > div:first-child {{ background-color: {t['side']}; }}
+    [data-testid="stSidebar"], [data-testid="stSidebar"] > div:first-child {{
+        background-color: {t['side']}; border-right: 1px solid {t['border']}; }}
     .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp li, .stApp label, .stApp span, .stApp div[data-testid="stMarkdownContainer"] {{
         color: {t['text']}; }}
+    .stApp h1 {{ color: {t['accent']}; text-shadow: {glow(t['glow'], 14, .55)}; }}
+    .stApp a, .stApp a span {{ color: {t['accent']}; }}
     .stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stCaptionContainer"] p {{ color: {t['muted']}; }}
     .stApp hr {{ border-color: {t['border']}; }}
-    .stApp button {{ background-color: {t['btn']}; color: {t['text']}; border: 1px solid {t['border']}; }}
-    .stApp button:hover {{ background-color: {t['btn_hover']}; }}
+    .stApp button {{ background-color: {t['btn']}; color: {t['text']}; border: 1px solid {t['border']};
+        transition: border-color .15s, box-shadow .15s; }}
+    .stApp button:hover {{ background-color: {t['btn_hover']}; border-color: {t['accent']};
+        box-shadow: {glow(t['glow'], 10, .45)}; }}
+    .stApp button:hover, .stApp button:hover p, .stApp button:hover span {{ color: {t['accent']}; }}
     .stApp input, .stApp textarea, [data-testid="stChatInput"], [data-testid="stChatInput"] > div {{
         background-color: {t['field']}; color: {t['text']}; border-color: {t['border']}; }}
+    [data-testid="stChatInput"]:focus-within {{ border-color: {t['accent']} !important;
+        box-shadow: {glow(t['glow'], 12, .4)}; }}
     [data-testid="stBottom"], [data-testid="stBottom"] > div {{ background-color: {t['bg']}; }}
     [data-testid="stForm"] {{ border-color: {t['border']}; }}
+    [data-testid="stChatMessage"] {{ background-color: {t['side']}; border: 1px solid {t['border']}; border-radius: 12px; }}
+    .stApp details {{ background-color: {t['side']}; border-color: {t['border']}; }}
+    ::selection {{ background-color: {t['accent2']}; color: #ffffff; }}
+    .st-key-open_{active_chat} button {{ border: 2px solid {t['accent2']} !important;
+        box-shadow: {glow(t['glow2'], 10, .5)}; }}
     </style>"""
+
 
 # ---------- sidebar: chat history + theme ----------
 with st.sidebar:
@@ -188,14 +207,10 @@ with st.sidebar:
         if del_col.button("", icon=":material/delete:", key=f"del_{c['id']}", help="Delete chat"):
             delete_chat(c["id"])
             st.rerun()
-    # The open chat is marked with a red border (Streamlit adds an st-key-<key> class to each keyed widget).
-    st.markdown(
-        f"<style>.st-key-open_{ss.current} button {{ border: 2px solid #ff4b4b !important; }}</style>",
-        unsafe_allow_html=True,
-    )
     st.divider()
-    dark_mode = st.toggle("Dark mode", value=False, key="dark_mode")
-st.markdown(theme_css("dark" if dark_mode else "light"), unsafe_allow_html=True)
+    dark_mode = st.toggle("Dark mode", value=True, key="dark_mode")
+    # Theme CSS, including the outline on the open chat (Streamlit adds an st-key-<key> class to each keyed widget).
+    st.markdown(theme_css("dark" if dark_mode else "light", ss.current), unsafe_allow_html=True)
 
 # ---------- header ----------
 st.title("SongExplainer")
